@@ -1,0 +1,3 @@
+[submodule "lib/cvt"]
+	path = lib/cvt
+	url = https://github.com/andrepiz/cvt.git

@@ -45,3 +45,13 @@ map = imread(filepath_map);
 map = replaceImageMissingData(map, 100, 64, 8);
 
 tiffCorrect(filepath_map, filepath_map_cleaned, uint8(map), 8);
+
+%% BENNU
+filepath_map = 'inputs\maps\albedo\bennu\Bennu_global_ShapeV20_GndControl_ROLOphase_ALBEDO_8bit_v6.tif';
+filepath_map_cleaned = 'inputs\maps\albedo\Bennu_global_ShapeV20_GndControl_ROLOphase_ALBEDO_8bit_v6_cleaned_pizzetti2026.tif';
+
+map = imread(filepath_map);
+
+map(map==0) = mean(map(map>0));
+
+tiffCorrect(filepath_map, filepath_map_cleaned, uint8(map), 8);

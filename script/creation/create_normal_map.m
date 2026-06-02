@@ -121,3 +121,15 @@ dem2normal(filepath_dem, filepath_map, Rbody, dem_scaling, dem_limits, frame_map
 filepath_map = 'inputs\maps\normal\phobos\Phobos_ME_HRSC_NLM_Global_2ppd_pizzetti2025.tif';
 frame_map = 'local';
 dem2normal(filepath_dem, filepath_map, Rbody, dem_scaling, dem_limits, frame_map, nbit_map, flag_remove_outlier, flag_parallel, flag_plot);
+
+%% BENNU
+filepath_dem = 'inputs\maps\displacement\bennu\Bennu_v20_2k_pizzetti2026.tif';
+Rbody = 250;
+dem_scaling = 1e3;
+nbit_map = 16;
+dem_limits = [-pi, pi;
+              -pi/2, pi/2];
+
+filepath_map = 'inputs\maps\normal\bennu\Bennu_v20_2k_NBM_pizzetti2026.tif';
+frame_map = 'body';
+[normal, rgb] = dem2normal(filepath_dem, filepath_map, Rbody, dem_scaling, dem_limits, frame_map, nbit_map, flag_remove_outlier, flag_parallel, flag_plot);

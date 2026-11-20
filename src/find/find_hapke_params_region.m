@@ -112,7 +112,7 @@ end
 
 % change to radians the roughness parameter
 hapke_params_median(8) = deg2rad(hapke_params_median(8));
-hapke_params_median_spectrum(:, 8) = deg2rad(hapke_params_median(:, 8));
+hapke_params_median_spectrum(:, 8) = deg2rad(hapke_params_median_spectrum(:, 8));
 hapke_params_min(8) = deg2rad(hapke_params_min(8));
 hapke_params_min_spectrum(:, 8) = deg2rad(hapke_params_min_spectrum(:, 8));
 hapke_params_max(8) = deg2rad(hapke_params_max(8));

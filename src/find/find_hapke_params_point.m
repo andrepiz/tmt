@@ -84,7 +84,7 @@ ns = length(spectrum_ref.lambda_min);
 hapke_params = nan(1, nc);
 hapke_params_spectrum = nan(ns, nc);
 for ic = 1:nc
-    [hapke_params(ic), hapke_params_spectrum(:, ic)] = integrateMultispectrum(spectrum_list, data_filter(ic, :), spectrum_ref, 'linear', 'linear', true, flag_plot);
+    [hapke_params(ic), hapke_params_spectrum(:, ic)] = integrateMultispectrum(spectrum_list, data_filter(ic, :), spectrum_ref, 'linear', 'linear', false, flag_plot);
 end
 
 % change to radians the roughness parameter

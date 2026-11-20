@@ -31,24 +31,24 @@ end
 % Reshape to Nx3 points
 pts = [X(:), Y(:), Z(:)];
 
-% Auto-center at body mean if flagged [web:45]
+% Auto-center at body mean if flagged
 if auto_center
     center = mean(pts);
     pts = pts - center;
 end
 
-% Convert to spherical [R; lon; lat] [web:52]
+% Convert to spherical [R; lon; lat]
 sph = sph_coord_fast(pts');
+Rdata = sph(1,:);
 londata = sph(2,:);
 latdata = sph(3,:);
-Rdata = sph(1,:);
 
 % Pixel-center equirectangular grid (uniform angular)
 radPerPx_lon = 2*pi / res_px(1);
 radPerPx_lat = pi / res_px(2);
 lonq = 0 + radPerPx_lon/2 : radPerPx_lon : 2*pi - radPerPx_lon/2;
 latq =  pi/2 - radPerPx_lat/2 : -radPerPx_lat : -pi/2 + radPerPx_lat/2;
-[lonGrid, latGrid] = meshgrid(lonq, latq);  % Shape: nLat x nLon [web:17]
+[lonGrid, latGrid] = meshgrid(lonq, latq);  % Shape: nLat x nLon
 
 switch method_gridding
     case 'griddata'
@@ -66,16 +66,22 @@ switch method_gridding
 end
 
 if fix_wrap_rows_cols(1) > 0
-    % Fix wrapping rows (poles) of the given span
-    Rshift = circshift(Rclean, res_px(2)/2, 1);
-    % Interpolate bad region
+    % Fix wrapping ROWS (poles) - SEPARATE north and south pole
     pxSpan = fix_wrap_rows_cols(1);
-    x = [res_px(2)/2 - pxSpan-1; res_px(2)/2 + pxSpan + 1];
-    v = Rshift(x, :);
-    xq = res_px(2)/2 - pxSpan:res_px(2)/2 + pxSpan;
-    Rshift(xq, :) = interp1(x, v, xq);
-    Rclean = circshift(Rshift, -res_px(2)/2, 1);
+    % --- NORTH POLE (rows 1 to pxSpan) ---
+    % Interpolate from rows (pxSpan+1) and (pxSpan+2)
+    x_north = [pxSpan+1; pxSpan+2];
+    v_north = Rclean(x_north, :);
+    xq_north = 1:pxSpan;
+    Rclean(xq_north, :) = interp1(x_north, v_north, xq_north, 'linear','extrap');
+    % --- SOUTH POLE (rows N-pxSpan+1 to N) ---
+    % Interpolate from rows (N-pxSpan) and (N-pxSpan-1)
+    x_south = [res_px(2)-pxSpan; res_px(2)-pxSpan-1];
+    v_south = Rclean(x_south, :);
+    xq_south = res_px(2)-pxSpan+1:res_px(2);
+    Rclean(xq_south, :) = interp1(x_south, v_south, xq_south, 'linear','extrap');
 end
+
 if fix_wrap_rows_cols(2) > 0
     % Fix wrapping columns (0 and 360 deg) of the given span
     Rshift = circshift(Rclean, res_px(1)/2, 2);
@@ -84,7 +90,7 @@ if fix_wrap_rows_cols(2) > 0
     x = [res_px(1)/2 - pxSpan-1; res_px(1)/2 + pxSpan + 1];
     v = Rshift(:, x);
     xq = res_px(1)/2 - pxSpan:res_px(1)/2 + pxSpan;
-    Rshift(:, xq) = interp1(x, v', xq)';
+    Rshift(:, xq) = interp1(x, v', xq, 'linear','extrap')';
     Rclean = circshift(Rshift, -res_px(1)/2, 2);
 end
 
